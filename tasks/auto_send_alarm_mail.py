@@ -2,7 +2,7 @@ import sys
 import traceback
 from pathlib import Path
 from datetime import datetime
-
+from services.app_paths import LOG_DIR
 
 def get_app_dir():
     if getattr(sys, "frozen", False):
@@ -22,7 +22,8 @@ from services.mail_service import MailService
 
 
 def write_log(message):
-    log_dir = PROJECT_ROOT / "logs"
+    # log_dir = PROJECT_ROOT / "logs"
+    log_dir = LOG_DIR
     log_dir.mkdir(exist_ok=True)
 
     log_file = log_dir / "auto_send_alarm_mail.log"
@@ -34,9 +35,10 @@ def write_log(message):
 
 
 def main():
-    db = MailDatabase(
-        db_path=str(PROJECT_ROOT / "database" / "app.db")
-    )
+    # db = MailDatabase(
+    #     db_path=str(PROJECT_ROOT / "database" / "app.db")
+    # )
+    db = MailDatabase()
 
     mail_service = MailService()
 

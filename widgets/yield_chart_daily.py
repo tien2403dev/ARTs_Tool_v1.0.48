@@ -126,7 +126,7 @@ class YieldChartDaily(FigureCanvasQTAgg):
             eqps
         )
 
-        min_slots = 10
+        min_slots = 9
 
         ax1.set_xlim(
             -0.5,

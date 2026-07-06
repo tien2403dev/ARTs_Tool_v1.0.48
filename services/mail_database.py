@@ -1,11 +1,13 @@
 import sqlite3
 from datetime import datetime, timedelta
 from html import escape
-
+from services.app_paths import DB_PATH
 class MailDatabase:
 
-    def __init__(self, db_path="database/app.db"):
-        self.db_path = db_path
+    # def __init__(self, db_path="database/app.db"):
+    #     self.db_path = db_path
+    def __init__(self, db_path=None):
+        self.db_path = str(db_path or DB_PATH)
         self.init_db()
         self.init_table()
     def connect(self):

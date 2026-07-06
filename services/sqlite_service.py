@@ -4,30 +4,30 @@ from pathlib import Path
 from datetime import datetime
 import pandas as pd
 import time
-
-
-def get_app_dir():
-    """
-    Trả về thư mục gốc của ứng dụng.
-
-    - Khi chạy bằng Python:
-        ARTs_App/
-
-    - Khi chạy bằng EXE:
-        Thư mục chứa file exe
-    """
-
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).parent
-
-    return Path(__file__).resolve().parent.parent
-
-
-APP_DIR = get_app_dir()
-
-DB_DIR = APP_DIR / "database"
-
-DB_PATH = DB_DIR / "app.db"
+from services.app_paths import DB_DIR, DB_PATH
+#
+# def get_app_dir():
+#     """
+#     Trả về thư mục gốc của ứng dụng.
+#
+#     - Khi chạy bằng Python:
+#         ARTs_App/
+#
+#     - Khi chạy bằng EXE:
+#         Thư mục chứa file exe
+#     """
+#
+#     if getattr(sys, "frozen", False):
+#         return Path(sys.executable).parent
+#
+#     return Path(__file__).resolve().parent.parent
+#
+#
+# APP_DIR = get_app_dir()
+#
+# DB_DIR = APP_DIR / "database"
+#
+# DB_PATH = DB_DIR / "app.db"
 
 
 class SQLiteService:
@@ -2783,13 +2783,18 @@ class SQLiteService:
     ):
 
         query = """
-                SELECT File_Date, \
-                       COUNT(*) AS Total_Lots, \
-                       SUM(Qty) AS Total_Qty
-                FROM data
-                WHERE File_Date = ?
-                GROUP BY File_Date \
-                """
+                   SELECT d.File_Date,
+                          d.Created_At,
+                          COUNT(DISTINCT t.LOTID) AS Total_Lots,
+                          COALESCE(SUM(t.Qty), 0) AS Total_Qty
+                   FROM date_master d
+                            LEFT JOIN data t
+                                      ON d.File_Date = t.File_Date
+                   WHERE d.File_Date = ?
+                   GROUP BY d.File_Date,
+                            d.Created_At
+                   ORDER BY d.File_Date DESC
+                   """
 
         return pd.read_sql_query(
             query,
